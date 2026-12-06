@@ -108,7 +108,20 @@ docker compose up --build
 
 The app is available at <http://127.0.0.1:5000>. Compose starts MongoDB with a persistent named volume and binds the app to localhost. Set `SPENDWISE_PORT` to choose another local port. The same Docker image serves the built React app and the Express API.
 
-For a public deployment, provide a hosted MongoDB URI through `MONGODB_URI` and deploy the container behind HTTPS. This version has no sign-in or per-user access controls, so add authentication before making personal expense data publicly reachable.
+The container expects a hosted MongoDB URI through `MONGODB_URI`. Production mode requires `APP_USERNAME` and `APP_PASSWORD`, which protect both the dashboard and expense API with HTTP Basic Auth.
+
+### Render + MongoDB Atlas
+
+The repository includes a Render Blueprint for a free Docker web service in Singapore. It protects the dashboard and expense API with HTTP Basic Auth in production; `/api/health` remains available for the hosting health check. The free service can sleep after idle time, so its first request may take about a minute to wake.
+
+1. Create a MongoDB Atlas free cluster in Singapore and a database user.
+2. Connect the GitHub repository to Render and create a Blueprint from `render.yaml`.
+3. Set the prompted `MONGODB_URI`, `APP_USERNAME`, and `APP_PASSWORD` values in Render. Use a unique, strong app password.
+4. After Render creates the service, copy its outbound IP ranges from the service's Connect panel into the Atlas Network Access list. Avoid opening Atlas to all IPs.
+
+Visitors see a browser sign-in prompt. Keep the app password private; Basic Auth is protected in transit by Render's HTTPS endpoint.
+
+Atlas free clusters have storage and usage limits and can pause after prolonged inactivity. Render's free web service may sleep when idle. This setup is for a hobby deployment; review both providers' current limits before relying on it for important data.
 
 ## Milestones
 
@@ -116,4 +129,4 @@ For a public deployment, provide a hosted MongoDB URI through `MONGODB_URI` and 
 2. **Backend development** — Complete. MongoDB connection, expense model, validation, and CRUD endpoints.
 3. **Frontend development** — Complete. Expense form, list, dashboard summaries, and category breakdown.
 4. **Integration** — Complete. The interface uses the API and handles loading and errors.
-5. **Polish and deployment** — Complete. Responsive layout, input validation, category/date filters, tests, documentation, and Docker deployment files.
+5. **Polish and deployment** — Complete. Responsive layout, input validation, category/date filters, tests, documentation, and Render/Docker deployment files.

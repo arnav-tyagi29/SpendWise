@@ -12,7 +12,7 @@ let baseUrl
 
 before(async () => {
   await mongoose.connect(testDatabaseUrl.toString(), { serverSelectionTimeoutMS: 5000 })
-  server = createApp().listen(0, '127.0.0.1')
+  server = createApp({ requireAuthentication: false }).listen(0, '127.0.0.1')
   await new Promise((resolve, reject) => {
     server.once('listening', resolve)
     server.once('error', reject)
@@ -74,4 +74,36 @@ test('expense API supports CRUD, returns validation errors, and rejects invalid 
 
   const missingResponse = await fetch(`${baseUrl}/api/expenses/${created._id}`)
   assert.equal(missingResponse.status, 404)
+
+  const previousUsername = process.env.APP_USERNAME
+  const previousPassword = process.env.APP_PASSWORD
+  process.env.APP_USERNAME = 'test-owner'
+  process.env.APP_PASSWORD = 'test-password'
+  const protectedServer = createApp({ requireAuthentication: true }).listen(0, '127.0.0.1')
+
+  try {
+    await new Promise((resolve, reject) => {
+      protectedServer.once('listening', resolve)
+      protectedServer.once('error', reject)
+    })
+    const protectedUrl = `http://127.0.0.1:${protectedServer.address().port}`
+    const deniedResponse = await fetch(`${protectedUrl}/api/expenses`)
+    assert.equal(deniedResponse.status, 401)
+    assert.match(deniedResponse.headers.get('www-authenticate'), /^Basic/)
+
+    const healthResponse = await fetch(`${protectedUrl}/api/health`)
+    assert.equal(healthResponse.status, 200)
+
+    const authorization = Buffer.from('test-owner:test-password').toString('base64')
+    const authorizedResponse = await fetch(`${protectedUrl}/api/expenses`, {
+      headers: { Authorization: `Basic ${authorization}` },
+    })
+    assert.equal(authorizedResponse.status, 200)
+  } finally {
+    await new Promise((resolve) => protectedServer.close(resolve))
+    if (previousUsername === undefined) delete process.env.APP_USERNAME
+    else process.env.APP_USERNAME = previousUsername
+    if (previousPassword === undefined) delete process.env.APP_PASSWORD
+    else process.env.APP_PASSWORD = previousPassword
+  }
 })

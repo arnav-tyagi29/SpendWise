@@ -1,12 +1,42 @@
 require('dotenv').config()
 
 const path = require('node:path')
+const { timingSafeEqual } = require('node:crypto')
 const express = require('express')
 const mongoose = require('mongoose')
 const connectDatabase = require('./config/database')
 const expenseRoutes = require('./routes/expenseRoutes')
 
-function createApp() {
+function credentialsMatch(header, expectedUsername, expectedPassword) {
+  const [scheme, token] = String(header || '').split(' ', 2)
+  if (scheme?.toLowerCase() !== 'basic' || !token) return false
+
+  const decoded = Buffer.from(token, 'base64').toString('utf8')
+  const separator = decoded.indexOf(':')
+  if (separator < 0) return false
+
+  const username = decoded.slice(0, separator)
+  const password = decoded.slice(separator + 1)
+  const usernameBytes = Buffer.from(username)
+  const expectedUsernameBytes = Buffer.from(expectedUsername)
+  const passwordBytes = Buffer.from(password)
+  const expectedPasswordBytes = Buffer.from(expectedPassword)
+  const usernameMatches = usernameBytes.length === expectedUsernameBytes.length
+    && timingSafeEqual(usernameBytes, expectedUsernameBytes)
+  const passwordMatches = passwordBytes.length === expectedPasswordBytes.length
+    && timingSafeEqual(passwordBytes, expectedPasswordBytes)
+
+  return usernameMatches && passwordMatches
+}
+
+function createApp({ requireAuthentication = process.env.NODE_ENV === 'production' } = {}) {
+  const username = process.env.APP_USERNAME
+  const password = process.env.APP_PASSWORD
+
+  if (requireAuthentication && (!username || !password)) {
+    throw new Error('Production requires APP_USERNAME and APP_PASSWORD to protect expense data.')
+  }
+
   const app = express()
 
   app.use(express.json())
@@ -19,6 +49,15 @@ function createApp() {
       database: databaseConnected ? 'connected' : 'disconnected',
     })
   })
+
+  if (requireAuthentication) {
+    app.use((req, res, next) => {
+      if (credentialsMatch(req.get('authorization'), username, password)) return next()
+
+      res.set('WWW-Authenticate', 'Basic realm="SpendWise", charset="UTF-8"')
+      res.status(401).type('text/plain').send('Sign in to use SpendWise.')
+    })
+  }
 
   app.use('/api/expenses', expenseRoutes)
   app.use('/api', (_req, res) => {
