@@ -13,7 +13,7 @@ async function request(path, options = {}) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new Error('Could not reach SpendWise. Check that the API server is running.')
+    throw new Error('Could not reach SpendWise. Check that the API server is running.', { cause: error })
   }
 
   const result = await response.json().catch(() => null)

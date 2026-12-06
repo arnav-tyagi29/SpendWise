@@ -63,7 +63,7 @@ router.put('/:id', async (req, res) => {
   }
 
   const expense = await Expense.findByIdAndUpdate(req.params.id, updates, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
   })
 

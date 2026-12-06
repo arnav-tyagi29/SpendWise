@@ -1,15 +1,5 @@
-import { useEffect, useState } from 'react'
-
-export const expenseCategories = [
-  'Food',
-  'Travel',
-  'Shopping',
-  'Bills',
-  'Health',
-  'Entertainment',
-  'Education',
-  'Other',
-]
+import { useState } from 'react'
+import { expenseCategories } from '../constants/expenses.js'
 
 function getToday() {
   const date = new Date()
@@ -30,11 +20,6 @@ function getFormValues(expense) {
 function ExpenseForm({ editingExpense, onSave, onCancel, isSaving = false, error = '' }) {
   const [values, setValues] = useState(() => getFormValues(editingExpense))
   const [validationError, setValidationError] = useState('')
-
-  useEffect(() => {
-    setValues(getFormValues(editingExpense))
-    setValidationError('')
-  }, [editingExpense])
 
   function updateField(event) {
     const { name, value } = event.target

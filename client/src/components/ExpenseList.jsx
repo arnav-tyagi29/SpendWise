@@ -1,6 +1,6 @@
 import { formatCurrency, formatExpenseDate } from '../utils/formatters.js'
 
-function ExpenseList({ expenses, onEdit, onDelete, status = 'ready', error = '', onRetry, deletingId = '' }) {
+function ExpenseList({ expenses, onEdit, onDelete, status = 'ready', error = '', onRetry, deletingId = '', hasFilters = false, onClearFilters }) {
   if (status === 'loading') {
     return (
       <div className="list-message" role="status">
@@ -23,8 +23,9 @@ function ExpenseList({ expenses, onEdit, onDelete, status = 'ready', error = '',
     return (
       <div className="empty-state">
         <span className="empty-icon" aria-hidden="true">↗</span>
-        <h3>No expenses yet</h3>
-        <p>Add your first expense to start seeing where your money goes.</p>
+        <h3>{hasFilters ? 'No matching expenses' : 'No expenses yet'}</h3>
+        <p>{hasFilters ? 'Try changing your search or filters.' : 'Add your first expense to start seeing where your money goes.'}</p>
+        {hasFilters && <button className="button button-secondary" type="button" onClick={onClearFilters}>Clear filters</button>}
       </div>
     )
   }

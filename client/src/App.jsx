@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createExpense, deleteExpense as removeExpense, getExpenses, updateExpense } from './api/expenses.js'
+import ExpenseFilters from './components/ExpenseFilters.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
 import ExpenseList from './components/ExpenseList.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
+import CategoryBreakdown from './components/CategoryBreakdown.jsx'
 import './App.css'
 
 function App() {
@@ -15,11 +17,10 @@ function App() {
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+  const [filters, setFilters] = useState({ search: '', category: '', startDate: '', endDate: '' })
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoadStatus('loading')
-    setLoadError('')
 
     getExpenses(controller.signal)
       .then((data) => {
@@ -34,6 +35,28 @@ function App() {
 
     return () => controller.abort()
   }, [reloadToken])
+
+  function reloadExpenses() {
+    setLoadError('')
+    setLoadStatus('loading')
+    setReloadToken((current) => current + 1)
+  }
+
+  const filteredExpenses = useMemo(() => {
+    const searchTerm = filters.search.trim().toLocaleLowerCase()
+    return expenses.filter((expense) => {
+      const expenseDate = String(expense.date).slice(0, 10)
+      const matchesSearch = !searchTerm
+        || `${expense.description} ${expense.notes || ''}`.toLocaleLowerCase().includes(searchTerm)
+      const matchesCategory = !filters.category || expense.category === filters.category
+      const matchesStart = !filters.startDate || expenseDate >= filters.startDate
+      const matchesEnd = !filters.endDate || expenseDate <= filters.endDate
+      return matchesSearch && matchesCategory && matchesStart && matchesEnd
+    })
+  }, [expenses, filters])
+
+  const hasFilters = Object.values(filters).some(Boolean)
+  const invalidDateRange = filters.startDate && filters.endDate && filters.startDate > filters.endDate
 
   async function saveExpense(values) {
     setFormError('')
@@ -60,6 +83,9 @@ function App() {
   }
 
   async function deleteExpense(expenseId) {
+    const expense = expenses.find((item) => item._id === expenseId)
+    if (expense && !window.confirm(`Delete “${expense.description}”? This cannot be undone.`)) return
+
     setActionError('')
     setDeletingId(expenseId)
 
@@ -101,6 +127,7 @@ function App() {
         </section>
 
         <SummaryCards expenses={expenses} />
+        <CategoryBreakdown expenses={expenses} />
 
         <div className="dashboard-grid">
           <section className="panel expense-panel" aria-labelledby="expenses-heading" aria-busy={loadStatus === 'loading'}>
@@ -109,19 +136,30 @@ function App() {
                 <p className="section-kicker">YOUR ACTIVITY</p>
                 <h2 id="expenses-heading">Recent expenses</h2>
               </div>
-              <span className="count-pill">{expenses.length} {expenses.length === 1 ? 'entry' : 'entries'}</span>
+              <span className="count-pill">
+                {hasFilters ? `${filteredExpenses.length} of ${expenses.length}` : `${expenses.length} ${expenses.length === 1 ? 'entry' : 'entries'}`}
+              </span>
             </div>
+            <ExpenseFilters
+              filters={filters}
+              onChange={setFilters}
+              onClear={() => setFilters({ search: '', category: '', startDate: '', endDate: '' })}
+              hasFilters={hasFilters}
+            />
+            {invalidDateRange && <p className="filter-error" role="alert">The start date must be before the end date.</p>}
             <ExpenseList
-              expenses={expenses}
+              expenses={filteredExpenses}
               status={loadStatus}
               error={loadError}
-              onRetry={() => setReloadToken((current) => current + 1)}
+              onRetry={reloadExpenses}
               onEdit={(expense) => {
                 setFormError('')
                 setEditingExpense(expense)
               }}
               onDelete={deleteExpense}
               deletingId={deletingId}
+              hasFilters={hasFilters}
+              onClearFilters={() => setFilters({ search: '', category: '', startDate: '', endDate: '' })}
             />
           </section>
 
@@ -134,6 +172,7 @@ function App() {
               <span className="form-mark" aria-hidden="true">＋</span>
             </div>
             <ExpenseForm
+              key={editingExpense?._id ?? 'new-expense'}
               editingExpense={editingExpense}
               onSave={saveExpense}
               onCancel={() => {
