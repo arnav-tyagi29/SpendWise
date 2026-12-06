@@ -1,12 +1,38 @@
+import { useState } from 'react'
+import ExpenseForm from './components/ExpenseForm.jsx'
+import ExpenseList from './components/ExpenseList.jsx'
+import SummaryCards from './components/SummaryCards.jsx'
 import './App.css'
 
-const setupItems = [
-  { label: 'Frontend', value: 'React + Vite', tag: 'Ready' },
-  { label: 'Backend', value: 'Express API', tag: 'Ready' },
-  { label: 'Database', value: 'MongoDB', tag: 'Next step' },
-]
-
 function App() {
+  const [expenses, setExpenses] = useState([])
+  const [editingExpense, setEditingExpense] = useState(null)
+
+  function saveExpense(values) {
+    if (editingExpense) {
+      setExpenses((current) =>
+        current.map((expense) =>
+          expense._id === editingExpense._id ? { ...expense, ...values } : expense,
+        ),
+      )
+      setEditingExpense(null)
+      return
+    }
+
+    setExpenses((current) => [
+      { ...values, _id: `${Date.now()}-${Math.random().toString(36).slice(2)}` },
+      ...current,
+    ])
+  }
+
+  function deleteExpense(expenseId) {
+    setExpenses((current) => current.filter((expense) => expense._id !== expenseId))
+    if (editingExpense?._id === expenseId) setEditingExpense(null)
+  }
+
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -14,57 +40,60 @@ function App() {
           <span className="brand-mark" aria-hidden="true">S</span>
           <span>spendwise</span>
         </a>
-        <span className="milestone-pill">Milestone 1 <span>of 5</span></span>
+        <span className="topbar-note"><span className="status-dot" /> Your money, in focus</span>
       </header>
 
-      <main className="main-content">
-        <section className="intro">
-          <p className="eyebrow"><span className="eyebrow-line" /> PERSONAL FINANCE, MADE CLEARER</p>
-          <h1>Know where your money <span>goes.</span></h1>
-          <p className="intro-copy">
-            SpendWise is your simple space to record expenses and understand your spending.
-            We’re setting up the foundation first.
-          </p>
-          <div className="feature-preview">
-            <span className="preview-icon" aria-hidden="true">↗</span>
-            <span>Small steps today. A clearer picture tomorrow.</span>
+      <main className="dashboard">
+        <section className="page-heading">
+          <div>
+            <p className="eyebrow">PERSONAL FINANCE</p>
+            <h1>{greeting}, let’s take a look.</h1>
+            <p className="page-subtitle">A little clarity goes a long way. Here’s your spending at a glance.</p>
+          </div>
+          <div className="date-chip">
+            <span className="calendar-icon" aria-hidden="true">▦</span>
+            {new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' }).format(new Date())}
           </div>
         </section>
 
-        <aside className="setup-card" aria-labelledby="setup-title">
-          <div className="card-topline">
-            <div>
-              <p className="card-label">YOUR WORKSPACE</p>
-              <h2 id="setup-title">Project setup</h2>
-            </div>
-            <span className="setup-icon" aria-hidden="true">✓</span>
-          </div>
+        <SummaryCards expenses={expenses} />
 
-          <div className="setup-list">
-            {setupItems.map((item) => (
-              <div className="setup-row" key={item.label}>
-                <div className="setup-row-copy">
-                  <span className="service-indicator" data-ready={item.tag === 'Ready'} />
-                  <span className="service-label">{item.label}</span>
-                  <span className="service-value">{item.value}</span>
-                </div>
-                <span className={`service-tag ${item.tag === 'Ready' ? 'is-ready' : ''}`}>
-                  {item.tag}
-                </span>
+        <div className="dashboard-grid">
+          <section className="panel expense-panel" aria-labelledby="expenses-heading">
+            <div className="panel-heading">
+              <div>
+                <p className="section-kicker">YOUR ACTIVITY</p>
+                <h2 id="expenses-heading">Recent expenses</h2>
               </div>
-            ))}
-          </div>
+              <span className="count-pill">{expenses.length} {expenses.length === 1 ? 'entry' : 'entries'}</span>
+            </div>
+            <ExpenseList
+              expenses={expenses}
+              onEdit={setEditingExpense}
+              onDelete={deleteExpense}
+            />
+          </section>
 
-          <div className="card-footer">
-            <span className="footer-sparkle" aria-hidden="true">✳</span>
-            <p><strong>Up next</strong><br />Connect MongoDB and build the expense API.</p>
-          </div>
-        </aside>
+          <aside className="panel form-panel" aria-labelledby="form-heading">
+            <div className="panel-heading form-panel-heading">
+              <div>
+                <p className="section-kicker">QUICK ENTRY</p>
+                <h2 id="form-heading">{editingExpense ? 'Edit expense' : 'Add an expense'}</h2>
+              </div>
+              <span className="form-mark" aria-hidden="true">＋</span>
+            </div>
+            <ExpenseForm
+              editingExpense={editingExpense}
+              onSave={saveExpense}
+              onCancel={() => setEditingExpense(null)}
+            />
+          </aside>
+        </div>
       </main>
 
       <footer className="page-footer">
         <span>SpendWise</span>
-        <span>Built one milestone at a time</span>
+        <span>Spend thoughtfully. Live freely.</span>
       </footer>
     </div>
   )
