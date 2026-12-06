@@ -1,0 +1,54 @@
+const mongoose = require('mongoose')
+
+const expenseCategories = [
+  'Food',
+  'Travel',
+  'Shopping',
+  'Bills',
+  'Health',
+  'Entertainment',
+  'Education',
+  'Other',
+]
+
+const expenseSchema = new mongoose.Schema(
+  {
+    description: {
+      type: String,
+      required: [true, 'Description is required.'],
+      trim: true,
+      maxlength: [120, 'Description must be 120 characters or fewer.'],
+    },
+    amount: {
+      type: Number,
+      required: [true, 'Amount is required.'],
+      min: [0.01, 'Amount must be greater than zero.'],
+      validate: {
+        validator: Number.isFinite,
+        message: 'Amount must be a finite number.',
+      },
+    },
+    category: {
+      type: String,
+      required: [true, 'Category is required.'],
+      enum: {
+        values: expenseCategories,
+        message: 'Choose a supported expense category.',
+      },
+    },
+    date: {
+      type: Date,
+      required: [true, 'Date is required.'],
+      default: Date.now,
+    },
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'Notes must be 500 characters or fewer.'],
+      default: '',
+    },
+  },
+  { timestamps: true },
+)
+
+module.exports = mongoose.model('Expense', expenseSchema)

@@ -1,0 +1,304 @@
+.app-shell {
+  width: min(1120px, calc(100% - 64px));
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar,
+.brand,
+.milestone-pill,
+.card-topline,
+.setup-row,
+.setup-row-copy,
+.card-footer,
+.page-footer {
+  display: flex;
+  align-items: center;
+}
+
+.topbar {
+  height: 88px;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8ebe7;
+}
+
+.brand {
+  gap: 10px;
+  color: #1c3027;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #1c3027;
+  color: #f5f7f1;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.milestone-pill {
+  gap: 5px;
+  padding: 8px 12px;
+  border: 1px solid #e3e8e2;
+  border-radius: 999px;
+  color: #3b5a47;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.milestone-pill span {
+  color: #8a948b;
+  font-weight: 500;
+}
+
+.main-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(330px, 0.8fr);
+  align-items: center;
+  gap: clamp(48px, 9vw, 120px);
+  padding: 86px 0 100px;
+}
+
+.intro {
+  max-width: 550px;
+}
+
+.eyebrow,
+.card-label {
+  margin: 0;
+  color: #607568;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.15px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow-line {
+  width: 23px;
+  height: 1px;
+  background: #83a28d;
+}
+
+.intro h1 {
+  max-width: 530px;
+  margin: 22px 0 18px;
+  color: #1c3027;
+  font-size: clamp(44px, 6vw, 68px);
+  font-weight: 620;
+  letter-spacing: -3.6px;
+  line-height: 1.04;
+}
+
+.intro h1 span {
+  color: #6b9577;
+}
+
+.intro-copy {
+  max-width: 440px;
+  color: #66746b;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.feature-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  color: #405c49;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.preview-icon {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9f0e9;
+  font-size: 16px;
+}
+
+.setup-card {
+  padding: 29px;
+  border: 1px solid #e6eae5;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 18px 60px rgba(31, 52, 39, 0.07);
+}
+
+.card-topline {
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.card-label {
+  color: #859188;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.card-topline h2 {
+  margin: 6px 0 0;
+  color: #22372b;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+
+.setup-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dce8dc;
+  border-radius: 50%;
+  background: #f2f7f1;
+  color: #4d805c;
+  font-size: 15px;
+}
+
+.setup-list {
+  border-top: 1px solid #edf0ed;
+}
+
+.setup-row {
+  min-height: 63px;
+  justify-content: space-between;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.setup-row-copy {
+  min-width: 0;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.service-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #d3a35c;
+}
+
+.service-indicator[data-ready='true'] {
+  background: #72a27c;
+}
+
+.service-label {
+  color: #435449;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.service-value {
+  color: #8a958d;
+  font-size: 12px;
+}
+
+.service-tag {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f5f1e9;
+  color: #907247;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.service-tag.is-ready {
+  background: #edf5ed;
+  color: #54805d;
+}
+
+.card-footer {
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px;
+  border-radius: 11px;
+  background: #f6f8f5;
+}
+
+.footer-sparkle {
+  color: #6b9577;
+  font-size: 19px;
+}
+
+.card-footer p {
+  margin: 0;
+  color: #78837a;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.card-footer strong {
+  color: #405b47;
+  font-weight: 700;
+}
+
+.page-footer {
+  min-height: 60px;
+  justify-content: space-between;
+  border-top: 1px solid #e8ebe7;
+  color: #8c968e;
+  font-size: 11px;
+}
+
+.page-footer span:first-child {
+  color: #596a5e;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    width: min(100% - 40px, 540px);
+  }
+
+  .topbar {
+    height: 72px;
+  }
+
+  .main-content {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 64px 0;
+  }
+
+  .intro h1 {
+    max-width: 430px;
+    font-size: clamp(43px, 12vw, 60px);
+    letter-spacing: -2.7px;
+  }
+
+  .setup-card {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 400px) {
+  .setup-row-copy {
+    gap: 6px;
+  }
+
+  .service-value {
+    flex-basis: 100%;
+    padding-left: 16px;
+  }
+}
