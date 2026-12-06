@@ -368,6 +368,44 @@
   text-align: center;
 }
 
+.list-message {
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #7c887f;
+  font-size: 12px;
+  text-align: center;
+}
+
+.list-error p {
+  max-width: 360px;
+  margin: 0;
+  color: #8f4b4b;
+  line-height: 1.6;
+}
+
+.loading-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #e1e9e0;
+  border-top-color: #62856a;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.action-error {
+  margin: 12px 0 0;
+  color: #9c4545;
+  font-size: 12px;
+}
+
 .empty-icon {
   width: 42px;
   height: 42px;
@@ -472,6 +510,11 @@
 .expense-actions button:hover {
   background: #f1f5f0;
   color: #365640;
+}
+
+.expense-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .page-footer {

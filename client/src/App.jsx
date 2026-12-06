@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createExpense, deleteExpense as removeExpense, getExpenses, updateExpense } from './api/expenses.js'
 import ExpenseForm from './components/ExpenseForm.jsx'
 import ExpenseList from './components/ExpenseList.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
@@ -7,27 +8,70 @@ import './App.css'
 function App() {
   const [expenses, setExpenses] = useState([])
   const [editingExpense, setEditingExpense] = useState(null)
+  const [loadStatus, setLoadStatus] = useState('loading')
+  const [loadError, setLoadError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [deletingId, setDeletingId] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
 
-  function saveExpense(values) {
-    if (editingExpense) {
-      setExpenses((current) =>
-        current.map((expense) =>
-          expense._id === editingExpense._id ? { ...expense, ...values } : expense,
-        ),
-      )
-      setEditingExpense(null)
-      return
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoadStatus('loading')
+    setLoadError('')
+
+    getExpenses(controller.signal)
+      .then((data) => {
+        setExpenses(data)
+        setLoadStatus('ready')
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') return
+        setLoadError(error.message)
+        setLoadStatus('error')
+      })
+
+    return () => controller.abort()
+  }, [reloadToken])
+
+  async function saveExpense(values) {
+    setFormError('')
+    setActionError('')
+    setIsSaving(true)
+
+    try {
+      if (editingExpense) {
+        const updatedExpense = await updateExpense(editingExpense._id, values)
+        setExpenses((current) => current.map((expense) =>
+          expense._id === updatedExpense._id ? updatedExpense : expense,
+        ))
+        setEditingExpense(null)
+      } else {
+        const createdExpense = await createExpense(values)
+        setExpenses((current) => [createdExpense, ...current])
+      }
+    } catch (error) {
+      setFormError(error.message)
+      throw error
+    } finally {
+      setIsSaving(false)
     }
-
-    setExpenses((current) => [
-      { ...values, _id: `${Date.now()}-${Math.random().toString(36).slice(2)}` },
-      ...current,
-    ])
   }
 
-  function deleteExpense(expenseId) {
-    setExpenses((current) => current.filter((expense) => expense._id !== expenseId))
-    if (editingExpense?._id === expenseId) setEditingExpense(null)
+  async function deleteExpense(expenseId) {
+    setActionError('')
+    setDeletingId(expenseId)
+
+    try {
+      await removeExpense(expenseId)
+      setExpenses((current) => current.filter((expense) => expense._id !== expenseId))
+      if (editingExpense?._id === expenseId) setEditingExpense(null)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setDeletingId('')
+    }
   }
 
   const hour = new Date().getHours()
@@ -59,7 +103,7 @@ function App() {
         <SummaryCards expenses={expenses} />
 
         <div className="dashboard-grid">
-          <section className="panel expense-panel" aria-labelledby="expenses-heading">
+          <section className="panel expense-panel" aria-labelledby="expenses-heading" aria-busy={loadStatus === 'loading'}>
             <div className="panel-heading">
               <div>
                 <p className="section-kicker">YOUR ACTIVITY</p>
@@ -69,8 +113,15 @@ function App() {
             </div>
             <ExpenseList
               expenses={expenses}
-              onEdit={setEditingExpense}
+              status={loadStatus}
+              error={loadError}
+              onRetry={() => setReloadToken((current) => current + 1)}
+              onEdit={(expense) => {
+                setFormError('')
+                setEditingExpense(expense)
+              }}
               onDelete={deleteExpense}
+              deletingId={deletingId}
             />
           </section>
 
@@ -85,10 +136,16 @@ function App() {
             <ExpenseForm
               editingExpense={editingExpense}
               onSave={saveExpense}
-              onCancel={() => setEditingExpense(null)}
+              onCancel={() => {
+                setFormError('')
+                setEditingExpense(null)
+              }}
+              isSaving={isSaving}
+              error={formError}
             />
           </aside>
         </div>
+        {actionError && <p className="action-error" role="alert">{actionError}</p>}
       </main>
 
       <footer className="page-footer">

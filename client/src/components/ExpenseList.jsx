@@ -1,6 +1,24 @@
 import { formatCurrency, formatExpenseDate } from '../utils/formatters.js'
 
-function ExpenseList({ expenses, onEdit, onDelete }) {
+function ExpenseList({ expenses, onEdit, onDelete, status = 'ready', error = '', onRetry, deletingId = '' }) {
+  if (status === 'loading') {
+    return (
+      <div className="list-message" role="status">
+        <span className="loading-spinner" aria-hidden="true" />
+        Loading your expenses…
+      </div>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="list-message list-error" role="alert">
+        <p>{error}</p>
+        <button className="button button-secondary" type="button" onClick={onRetry}>Try again</button>
+      </div>
+    )
+  }
+
   if (expenses.length === 0) {
     return (
       <div className="empty-state">
@@ -25,8 +43,8 @@ function ExpenseList({ expenses, onEdit, onDelete }) {
             <button type="button" onClick={() => onEdit(expense)} aria-label={`Edit ${expense.description}`}>
               Edit
             </button>
-            <button type="button" onClick={() => onDelete(expense._id)} aria-label={`Delete ${expense.description}`}>
-              Delete
+            <button type="button" onClick={() => onDelete(expense._id)} aria-label={`Delete ${expense.description}`} disabled={deletingId === expense._id}>
+              {deletingId === expense._id ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         </li>
