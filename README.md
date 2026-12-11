@@ -95,7 +95,7 @@ Example create request body:
 
 Invalid fields return `400`, missing expenses return `404`, and database outages return `503` with a JSON message.
 
-The dashboard supports description/note search, category selection, and an inclusive date range. Summary cards show total spending, current-month spending, and transaction count; the category panel highlights the largest categories.
+The dashboard supports description/note search, category selection, and an inclusive date range. Select a month to see expenses grouped by day in a table with daily totals and a selected-month total. Summary cards show total spending, selected-month spending, and transaction count; the category panel highlights the selected month's categories.
 
 ## Checks
 

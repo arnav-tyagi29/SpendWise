@@ -1,16 +1,17 @@
 import { formatCurrency } from '../utils/formatters.js'
 
-function SummaryCards({ expenses }) {
+function SummaryCards({ expenses, selectedMonth }) {
   const totalSpent = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0)
-  const today = new Date()
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+  const [year, month] = selectedMonth.split('-').map(Number)
+  const selectedMonthLabel = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' })
+    .format(new Date(year, month - 1, 1))
   const monthlySpent = expenses
-    .filter((expense) => String(expense.date).slice(0, 7) === currentMonth)
+    .filter((expense) => String(expense.date).slice(0, 7) === selectedMonth)
     .reduce((sum, expense) => sum + Number(expense.amount), 0)
 
   const cards = [
     { label: 'Total spending', value: formatCurrency(totalSpent), note: 'Across all recorded expenses', tone: 'green' },
-    { label: 'This month', value: formatCurrency(monthlySpent), note: 'Spent so far this month', tone: 'sand' },
+    { label: 'Selected month', value: formatCurrency(monthlySpent), note: `Spent in ${selectedMonthLabel}`, tone: 'sand' },
     { label: 'Transactions', value: String(expenses.length), note: 'Expenses recorded', tone: 'blue' },
   ]
 

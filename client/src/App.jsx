@@ -4,10 +4,16 @@ import { createExpense, deleteExpense as removeExpense, getExpenses, updateExpen
 import AuthScreen from './components/AuthScreen.jsx'
 import ExpenseFilters from './components/ExpenseFilters.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
-import ExpenseList from './components/ExpenseList.jsx'
+import MonthlyExpenseTable from './components/MonthlyExpenseTable.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
 import CategoryBreakdown from './components/CategoryBreakdown.jsx'
+import { formatCurrency } from './utils/formatters.js'
 import './App.css'
+
+function getCurrentMonth() {
+  const today = new Date()
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+}
 
 function App() {
   const [user, setUser] = useState(null)
@@ -24,6 +30,7 @@ function App() {
   const [deletingId, setDeletingId] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
   const [filters, setFilters] = useState({ search: '', category: '', startDate: '', endDate: '' })
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth)
 
   const handleExpiredSession = useCallback((error) => {
     if (error.status !== 401) return
@@ -122,6 +129,20 @@ function App() {
 
   const hasFilters = Object.values(filters).some(Boolean)
   const invalidDateRange = filters.startDate && filters.endDate && filters.startDate > filters.endDate
+  const monthlyExpenses = useMemo(
+    () => filteredExpenses.filter((expense) => String(expense.date).slice(0, 7) === selectedMonth),
+    [filteredExpenses, selectedMonth],
+  )
+  const selectedMonthExpenses = useMemo(
+    () => expenses.filter((expense) => String(expense.date).slice(0, 7) === selectedMonth),
+    [expenses, selectedMonth],
+  )
+  const selectedMonthLabel = useMemo(() => {
+    const [year, month] = selectedMonth.split('-').map(Number)
+    return new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' })
+      .format(new Date(year, month - 1, 1))
+  }, [selectedMonth])
+  const monthlyTotal = monthlyExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0)
 
   async function saveExpense(values) {
     setFormError('')
@@ -131,12 +152,14 @@ function App() {
     try {
       if (editingExpense) {
         const updatedExpense = await updateExpense(editingExpense._id, values)
+        setSelectedMonth(String(updatedExpense.date).slice(0, 7))
         setExpenses((current) => current.map((expense) =>
           expense._id === updatedExpense._id ? updatedExpense : expense,
         ))
         setEditingExpense(null)
       } else {
         const createdExpense = await createExpense(values)
+        setSelectedMonth(String(createdExpense.date).slice(0, 7))
         setExpenses((current) => [createdExpense, ...current])
       }
     } catch (error) {
@@ -215,19 +238,34 @@ function App() {
           </div>
         </section>
 
-        <SummaryCards expenses={expenses} />
-        <CategoryBreakdown expenses={expenses} />
+        <SummaryCards expenses={expenses} selectedMonth={selectedMonth} />
+        <CategoryBreakdown expenses={selectedMonthExpenses} />
 
         <div className="dashboard-grid">
           <section className="panel expense-panel" aria-labelledby="expenses-heading" aria-busy={loadStatus === 'loading'}>
-            <div className="panel-heading">
+            <div className="panel-heading expense-panel-heading">
               <div>
-                <p className="section-kicker">YOUR ACTIVITY</p>
-                <h2 id="expenses-heading">Recent expenses</h2>
+                <p className="section-kicker">MONTH AT A GLANCE</p>
+                <h2 id="expenses-heading">Expenses by day</h2>
               </div>
-              <span className="count-pill">
-                {hasFilters ? `${filteredExpenses.length} of ${expenses.length}` : `${expenses.length} ${expenses.length === 1 ? 'entry' : 'entries'}`}
-              </span>
+              <div className="expense-month-tools">
+                <label className="month-picker" htmlFor="expense-month">
+                  <span>Month</span>
+                  <input
+                    id="expense-month"
+                    type="month"
+                    value={selectedMonth}
+                    onChange={(event) => {
+                      if (event.target.value) setSelectedMonth(event.target.value)
+                    }}
+                  />
+                </label>
+                <div className="month-total" aria-live="polite">
+                  <span>{hasFilters ? 'Visible total' : 'Month total'}</span>
+                  <strong>{formatCurrency(monthlyTotal)}</strong>
+                  <small>{monthlyExpenses.length} {monthlyExpenses.length === 1 ? 'expense' : 'expenses'}</small>
+                </div>
+              </div>
             </div>
             <ExpenseFilters
               filters={filters}
@@ -236,8 +274,9 @@ function App() {
               hasFilters={hasFilters}
             />
             {invalidDateRange && <p className="filter-error" role="alert">The start date must be before the end date.</p>}
-            <ExpenseList
-              expenses={filteredExpenses}
+            <MonthlyExpenseTable
+              expenses={monthlyExpenses}
+              monthLabel={selectedMonthLabel}
               status={loadStatus}
               error={loadError}
               onRetry={reloadExpenses}

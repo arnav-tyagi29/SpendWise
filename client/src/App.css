@@ -13,9 +13,7 @@
 .date-chip,
 .panel-heading,
 .form-row,
-.form-actions,
-.expense-item,
-.expense-actions {
+.form-actions {
   display: flex;
   align-items: center;
 }
@@ -324,13 +322,69 @@
   letter-spacing: -0.5px;
 }
 
-.count-pill {
-  padding: 6px 9px;
-  border-radius: 999px;
-  background: #f1f5f0;
-  color: #637669;
-  font-size: 10px;
+.expense-panel-heading {
+  align-items: flex-end;
+}
+
+.expense-month-tools {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.month-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.month-picker span {
+  color: #879289;
+  font-size: 9px;
   font-weight: 650;
+}
+
+.month-picker input {
+  height: 35px;
+  padding: 0 9px;
+  border: 1px solid #e3e8e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #405548;
+  font: inherit;
+  font-size: 11px;
+}
+
+.month-picker input:focus {
+  border-color: #81a58a;
+  box-shadow: 0 0 0 3px rgba(129, 165, 138, 0.16);
+  outline: none;
+}
+
+.month-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-bottom: 2px;
+}
+
+.month-total > span {
+  color: #879188;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.month-total strong {
+  color: #304a37;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.month-total small {
+  color: #879188;
+  font-size: 9px;
   white-space: nowrap;
 }
 
@@ -692,88 +746,192 @@
   margin-top: 9px;
 }
 
-.expense-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
-.expense-item {
-  min-height: 72px;
-  gap: 12px;
-  border-top: 1px solid #eef1ed;
+.monthly-table-scroll {
+  overflow-x: auto;
+  border: 1px solid #e8ede7;
+  border-radius: 10px;
+  scrollbar-color: #c7d2c8 transparent;
+  scrollbar-width: thin;
 }
 
-.category-mark {
-  width: 35px;
-  height: 35px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: #f0f5ef;
-  color: #5c8164;
-  font-size: 13px;
+.monthly-table-scroll:focus-visible {
+  outline: 2px solid #81a58a;
+  outline-offset: 2px;
+}
+
+.monthly-expense-table {
+  width: 100%;
+  min-width: 590px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.monthly-expense-table thead th {
+  padding: 11px 12px;
+  background: #fbfcfa;
+  color: #869188;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+}
+
+.monthly-expense-table thead th:first-child {
+  width: 25%;
+}
+
+.monthly-expense-table thead th:nth-child(2) {
+  width: 17%;
+}
+
+.monthly-expense-table thead th:nth-child(3) {
+  width: 25%;
+}
+
+.monthly-expense-table thead th:nth-child(4) {
+  width: 17%;
+}
+
+.monthly-expense-table thead th:nth-child(5) {
+  width: 16%;
+}
+
+.table-amount-heading,
+.monthly-expense-table .table-amount {
+  text-align: right;
+}
+
+.table-actions-heading {
+  text-align: center;
+}
+
+.expense-day-row th {
+  padding: 10px 12px;
+  border-top: 1px solid #e8ede7;
+  background: #f3f7f2;
+}
+
+.expense-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.expense-day-label,
+.expense-day-total {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.expense-day-label strong {
+  color: #405548;
+  font-size: 10px;
   font-weight: 700;
 }
 
-.expense-description {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.expense-day-label small,
+.expense-day-total small {
+  color: #89958b;
+  font-size: 9px;
+  font-weight: 500;
 }
 
-.expense-description strong {
+.expense-day-total {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.expense-day-total strong {
+  color: #304a37;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.monthly-expense-row th,
+.monthly-expense-row td {
+  padding: 10px 12px;
+  border-top: 1px solid #eef1ed;
+  color: #66756a;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+.monthly-expense-row .table-description {
   overflow: hidden;
-  color: #33483a;
-  font-size: 12px;
+  color: #34483a;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.expense-description > span {
+.expense-category-pill {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #f0f5ef;
+  color: #5d7862;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monthly-expense-row .table-notes {
+  overflow-wrap: anywhere;
   color: #89938b;
-  font-size: 10px;
+  line-height: 1.45;
 }
 
-.detail-separator {
-  margin: 0 6px;
-  color: #b3bbb4;
-}
-
-.expense-amount {
-  color: #33483a;
-  font-size: 12px;
+.monthly-expense-row .table-amount {
+  color: #34483a;
   font-weight: 650;
   white-space: nowrap;
 }
 
-.expense-actions {
-  gap: 3px;
+.table-actions {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
 }
 
-.expense-actions button {
-  padding: 5px 6px;
+.table-actions button {
+  padding: 5px 4px;
   border: 0;
   border-radius: 5px;
   background: transparent;
   color: #78867b;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: 9px;
 }
 
-.expense-actions button:hover {
+.table-actions button:hover {
   background: #f1f5f0;
   color: #365640;
 }
 
-.expense-actions button:disabled {
+.table-actions button:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.monthly-empty-state {
+  border: 1px dashed #e2e9e1;
+  border-radius: 10px;
 }
 
 .page-footer {
@@ -791,7 +949,7 @@
 
 @media (max-width: 900px) {
   .dashboard-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(290px, 0.9fr);
+    grid-template-columns: 1fr;
     gap: 14px;
   }
 
@@ -800,12 +958,8 @@
     padding: 18px;
   }
 
-  .expense-item {
-    gap: 8px;
-  }
-
-  .expense-actions button {
-    padding-inline: 4px;
+  .monthly-expense-table {
+    min-width: 610px;
   }
 }
 
@@ -870,6 +1024,15 @@
     padding: 20px;
   }
 
+  .expense-panel-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .expense-month-tools {
+    justify-content: space-between;
+  }
+
   .topbar {
     height: 68px;
   }
@@ -915,6 +1078,14 @@
     padding: 16px;
   }
 
+  .expense-month-tools {
+    gap: 9px;
+  }
+
+  .month-picker input {
+    max-width: 145px;
+  }
+
   .category-breakdown {
     padding: 17px;
   }
@@ -925,23 +1096,6 @@
 
   .auth-card {
     padding: 24px 20px;
-  }
-
-  .expense-item {
-    flex-wrap: wrap;
-    padding: 10px 0;
-  }
-
-  .expense-description {
-    flex-basis: calc(100% - 50px);
-  }
-
-  .expense-amount {
-    margin-left: 43px;
-  }
-
-  .expense-actions {
-    margin-left: auto;
   }
 
   .page-footer span:last-child {
