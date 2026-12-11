@@ -13,6 +13,12 @@ const expenseCategories = [
 
 const expenseSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     description: {
       type: String,
       required: [true, 'Description is required.'],

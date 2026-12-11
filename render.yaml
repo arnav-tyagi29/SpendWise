@@ -13,7 +13,3 @@ services:
         value: production
       - key: MONGODB_URI
         sync: false
-      - key: APP_USERNAME
-        sync: false
-      - key: APP_PASSWORD
-        sync: false

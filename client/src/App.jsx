@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { getCurrentUser, loginUser, logoutUser, registerUser } from './api/auth.js'
 import { createExpense, deleteExpense as removeExpense, getExpenses, updateExpense } from './api/expenses.js'
+import AuthScreen from './components/AuthScreen.jsx'
 import ExpenseFilters from './components/ExpenseFilters.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
 import ExpenseList from './components/ExpenseList.jsx'
@@ -8,6 +10,10 @@ import CategoryBreakdown from './components/CategoryBreakdown.jsx'
 import './App.css'
 
 function App() {
+  const [user, setUser] = useState(null)
+  const [authStatus, setAuthStatus] = useState('checking')
+  const [authError, setAuthError] = useState('')
+  const [isSigningOut, setIsSigningOut] = useState(false)
   const [expenses, setExpenses] = useState([])
   const [editingExpense, setEditingExpense] = useState(null)
   const [loadStatus, setLoadStatus] = useState('loading')
@@ -19,7 +25,37 @@ function App() {
   const [reloadToken, setReloadToken] = useState(0)
   const [filters, setFilters] = useState({ search: '', category: '', startDate: '', endDate: '' })
 
+  const handleExpiredSession = useCallback((error) => {
+    if (error.status !== 401) return
+
+    setUser(null)
+    setExpenses([])
+    setEditingExpense(null)
+    setAuthError(error.message)
+    setAuthStatus('guest')
+  }, [])
+
   useEffect(() => {
+    const controller = new AbortController()
+
+    getCurrentUser(controller.signal)
+      .then(({ user: currentUser }) => {
+        setUser(currentUser)
+        setAuthStatus('authenticated')
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') return
+        setUser(null)
+        setAuthError(error.status === 401 ? '' : error.message)
+        setAuthStatus('guest')
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (!user) return undefined
+
     const controller = new AbortController()
 
     getExpenses(controller.signal)
@@ -29,12 +65,41 @@ function App() {
       })
       .catch((error) => {
         if (error.name === 'AbortError') return
+        handleExpiredSession(error)
         setLoadError(error.message)
         setLoadStatus('error')
       })
 
     return () => controller.abort()
-  }, [reloadToken])
+  }, [handleExpiredSession, reloadToken, user?.id])
+
+  async function handleAuth(mode, credentials) {
+    setAuthError('')
+    const result = mode === 'register'
+      ? await registerUser(credentials)
+      : await loginUser(credentials)
+    setUser(result.user)
+    setAuthStatus('authenticated')
+    setLoadStatus('loading')
+    setLoadError('')
+    setExpenses([])
+  }
+
+  async function handleLogout() {
+    setActionError('')
+    setIsSigningOut(true)
+    try {
+      await logoutUser()
+      setUser(null)
+      setAuthStatus('guest')
+      setExpenses([])
+      setEditingExpense(null)
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setIsSigningOut(false)
+    }
+  }
 
   function reloadExpenses() {
     setLoadError('')
@@ -75,6 +140,7 @@ function App() {
         setExpenses((current) => [createdExpense, ...current])
       }
     } catch (error) {
+      handleExpiredSession(error)
       setFormError(error.message)
       throw error
     } finally {
@@ -94,6 +160,7 @@ function App() {
       setExpenses((current) => current.filter((expense) => expense._id !== expenseId))
       if (editingExpense?._id === expenseId) setEditingExpense(null)
     } catch (error) {
+      handleExpiredSession(error)
       setActionError(error.message)
     } finally {
       setDeletingId('')
@@ -103,6 +170,22 @@ function App() {
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
+  if (authStatus === 'checking') {
+    return (
+      <main className="auth-page">
+        <span className="brand auth-brand">
+          <span className="brand-mark" aria-hidden="true">S</span>
+          <span>spendwise</span>
+        </span>
+        <div className="auth-loading" role="status">Checking your secure session…</div>
+      </main>
+    )
+  }
+
+  if (!user) {
+    return <AuthScreen onSubmit={handleAuth} initialError={authError} />
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -111,6 +194,12 @@ function App() {
           <span>spendwise</span>
         </a>
         <span className="topbar-note"><span className="status-dot" /> Your money, in focus</span>
+        <div className="account-actions">
+          <span className="account-email">{user.email}</span>
+          <button className="button button-secondary sign-out-button" type="button" onClick={handleLogout} disabled={isSigningOut}>
+            {isSigningOut ? 'Signing out…' : 'Sign out'}
+          </button>
+        </div>
       </header>
 
       <main className="dashboard">

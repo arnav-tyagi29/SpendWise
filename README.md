@@ -23,6 +23,8 @@ npm install
 
 The example backend URI connects to `mongodb://127.0.0.1:27017/spendwise`. Change `MONGODB_URI` in `server/.env` if your MongoDB instance uses another address.
 
+The API uses MongoDB-backed accounts. Registration requires a valid email and a password of at least 10 characters. Each account can only access its own expenses. Session cookies are HTTP-only, same-site, and expire after seven days; password hashes use Node's built-in scrypt. The browser never stores session tokens in local storage.
+
 Start the backend in one terminal:
 
 ```powershell
@@ -62,7 +64,16 @@ SpendWise/
 
 ## Expense API
 
-All expense routes use the `/api/expenses` path. New expenses require a description, a positive amount, and one of these categories: `Food`, `Travel`, `Shopping`, `Bills`, `Health`, `Entertainment`, `Education`, or `Other`. The date defaults to today, and notes are optional.
+Authentication routes are under `/api/auth`:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Create an account and sign in |
+| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/logout` | Revoke the current session |
+| `GET` | `/api/auth/me` | Get the signed-in account |
+
+Expense routes require a signed-in account and are scoped to that account. New expenses require a description, a positive amount, and one of these categories: `Food`, `Travel`, `Shopping`, `Bills`, `Health`, `Entertainment`, `Education`, or `Other`. The date defaults to today, and notes are optional.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -108,18 +119,20 @@ docker compose up --build
 
 The app is available at <http://127.0.0.1:5000>. Compose starts MongoDB with a persistent named volume and binds the app to localhost. Set `SPENDWISE_PORT` to choose another local port. The same Docker image serves the built React app and the Express API.
 
-The container expects a hosted MongoDB URI through `MONGODB_URI`. Production mode requires `APP_USERNAME` and `APP_PASSWORD`, which protect both the dashboard and expense API with HTTP Basic Auth.
+The container expects a hosted MongoDB URI through `MONGODB_URI`. Production cookies are marked `Secure` and require HTTPS.
 
 ### Render + MongoDB Atlas
 
-The repository includes a Render Blueprint for a free Docker web service in Singapore. It protects the dashboard and expense API with HTTP Basic Auth in production; `/api/health` remains available for the hosting health check. The free service can sleep after idle time, so its first request may take about a minute to wake.
+The repository includes a Render Blueprint for a free Docker web service in Singapore. `/api/health` remains available for the hosting health check. The free service can sleep after idle time, so its first request may take about a minute to wake.
 
-1. Create a MongoDB Atlas free cluster in Singapore and a database user.
+1. Create a MongoDB Atlas free cluster in Singapore and a database user for SpendWise with `readWrite` access to the `spendwise` database.
 2. Connect the GitHub repository to Render and create a Blueprint from `render.yaml`.
-3. Set the prompted `MONGODB_URI`, `APP_USERNAME`, and `APP_PASSWORD` values in Render. Use a unique, strong app password.
+3. Set the prompted `MONGODB_URI` in Render. Database credentials are kept in the Render environment, not in GitHub.
 4. After Render creates the service, copy its outbound IP ranges from the service's Connect panel into the Atlas Network Access list. Avoid opening Atlas to all IPs.
 
-Visitors see a browser sign-in prompt. Keep the app password private; Basic Auth is protected in transit by Render's HTTPS endpoint.
+Users create an account or sign in through the app. Protect the account email and password; HTTPS protects the session cookie in transit. Use the Atlas IP access list to restrict database connections to trusted addresses.
+
+Expenses created before account ownership was added do not appear in any account automatically. Assign legacy records deliberately before using them with the multi-account version.
 
 Atlas free clusters have storage and usage limits and can pause after prolonged inactivity. Render's free web service may sleep when idle. This setup is for a hobby deployment; review both providers' current limits before relying on it for important data.
 
