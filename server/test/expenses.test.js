@@ -40,7 +40,7 @@ test('expense API supports CRUD, returns validation errors, and rejects invalid 
   const createResponse = await sendJson('/api/expenses', 'POST', {
     description: 'Lunch',
     amount: 280,
-    category: 'Food',
+    category: 'Milk',
   })
   assert.equal(createResponse.status, 201)
   const created = await createResponse.json()
@@ -61,7 +61,7 @@ test('expense API supports CRUD, returns validation errors, and rejects invalid 
   const invalidResponse = await sendJson('/api/expenses', 'POST', {
     description: 'Invalid amount',
     amount: 0,
-    category: 'Food',
+    category: 'Milk',
   })
   assert.equal(invalidResponse.status, 400)
   assert.ok((await invalidResponse.json()).errors.amount)

@@ -1,8 +1,10 @@
 import { formatCurrency } from '../utils/formatters.js'
+import { getExpenseCategoryLabel } from '../constants/expenses.js'
 
 function CategoryBreakdown({ expenses }) {
   const totals = expenses.reduce((result, expense) => {
-    result[expense.category] = (result[expense.category] || 0) + Number(expense.amount)
+    const category = getExpenseCategoryLabel(expense.category)
+    result[category] = (result[category] || 0) + Number(expense.amount)
     return result
   }, {})
   const categories = Object.entries(totals)

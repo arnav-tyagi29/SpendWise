@@ -7,6 +7,7 @@ import ExpenseForm from './components/ExpenseForm.jsx'
 import MonthlyExpenseTable from './components/MonthlyExpenseTable.jsx'
 import SummaryCards from './components/SummaryCards.jsx'
 import CategoryBreakdown from './components/CategoryBreakdown.jsx'
+import { getExpenseCategoryLabel } from './constants/expenses.js'
 import { formatCurrency } from './utils/formatters.js'
 import './App.css'
 
@@ -117,7 +118,7 @@ function App() {
       const expenseDate = String(expense.date).slice(0, 10)
       const matchesSearch = !searchTerm
         || `${expense.description} ${expense.notes || ''}`.toLocaleLowerCase().includes(searchTerm)
-      const matchesCategory = !filters.category || expense.category === filters.category
+      const matchesCategory = !filters.category || getExpenseCategoryLabel(expense.category) === filters.category
       const matchesStart = !filters.startDate || expenseDate >= filters.startDate
       const matchesEnd = !filters.endDate || expenseDate <= filters.endDate
       return matchesSearch && matchesCategory && matchesStart && matchesEnd

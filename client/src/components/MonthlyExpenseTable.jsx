@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { expenseCategories } from '../constants/expenses.js'
+import { expenseCategories, getExpenseCategoryLabel } from '../constants/expenses.js'
 import { formatCurrency } from '../utils/formatters.js'
 
 function buildMonthRows(expenses, selectedMonth) {
@@ -22,8 +22,9 @@ function buildMonthRows(expenses, selectedMonth) {
     const expenseDate = String(expense.date).slice(0, 10)
     const day = Number(expenseDate.slice(8, 10))
     const row = rows[day - 1]
-    if (row?.expensesByCategory[expense.category]) {
-      row.expensesByCategory[expense.category].push(expense)
+    const category = getExpenseCategoryLabel(expense.category)
+    if (row?.expensesByCategory[category]) {
+      row.expensesByCategory[category].push(expense)
     }
   }
 
@@ -34,7 +35,7 @@ function InlineExpenseEditor({ expense, date, category, onSave, onCancel, onComp
   const [values, setValues] = useState(() => ({
     description: expense?.description ?? '',
     amount: expense?.amount ?? '',
-    category: expense?.category ?? category,
+    category: expense ? getExpenseCategoryLabel(expense.category) : category,
     date: expense?.date ? String(expense.date).slice(0, 10) : date,
     notes: expense?.notes ?? '',
   }))
@@ -187,7 +188,7 @@ function MonthlyExpenseTable({
   const categoryTotals = Object.fromEntries(expenseCategories.map((category) => [
     category,
     expenses
-      .filter((expense) => expense.category === category)
+      .filter((expense) => getExpenseCategoryLabel(expense.category) === category)
       .reduce((total, expense) => total + Number(expense.amount), 0),
   ]))
 

@@ -73,7 +73,7 @@ Authentication routes are under `/api/auth`:
 | `POST` | `/api/auth/logout` | Revoke the current session |
 | `GET` | `/api/auth/me` | Get the signed-in account |
 
-Expense routes require a signed-in account and are scoped to that account. New expenses require a description, a positive amount, and one of these categories: `Food`, `Travel`, `Shopping`, `Bills`, `Health`, `Entertainment`, `Education`, or `Other`. The date defaults to today, and notes are optional.
+Expense routes require a signed-in account and are scoped to that account. New expenses require a description, a positive amount, and one of these categories: `Milk`, `Paneer`, `Bisleri`, `Rickshaw`, `Groceries`, `Stationery`, `Medical`, `Cosmetics`, `Monthly`, `Eatout`, or `Others`. The date defaults to today, and notes are optional.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -89,13 +89,13 @@ Example create request body:
 {
   "description": "Lunch",
   "amount": 280,
-  "category": "Food"
+  "category": "Eatout"
 }
 ```
 
 Invalid fields return `400`, missing expenses return `404`, and database outages return `503` with a JSON message.
 
-The dashboard supports description/note search, category selection, and an inclusive date range. Select a month to see a date-by-category matrix with a row for every date, expenses listed in their category cells, category totals, and bold column dividers. Add or edit expenses inline in a matrix cell. Summary cards show total spending, selected-month spending, and transaction count; the category panel highlights the selected month's categories.
+The dashboard supports description/note search, category selection, and an inclusive date range. Select a month to see a date-by-category matrix with a row for every date, expenses listed in their category cells, category totals, and bold column dividers. Add or edit expenses inline in a matrix cell. Older expenses saved with the previous category names are grouped under `Others` until recategorized. Summary cards show total spending, selected-month spending, and transaction count; the category panel highlights the selected month's categories.
 
 ## Checks
 

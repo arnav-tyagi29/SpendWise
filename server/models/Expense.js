@@ -1,14 +1,17 @@
 const mongoose = require('mongoose')
 
 const expenseCategories = [
-  'Food',
-  'Travel',
-  'Shopping',
-  'Bills',
-  'Health',
-  'Entertainment',
-  'Education',
-  'Other',
+  'Milk',
+  'Paneer',
+  'Bisleri',
+  'Rickshaw',
+  'Groceries',
+  'Stationery',
+  'Medical',
+  'Cosmetics',
+  'Monthly',
+  'Eatout',
+  'Others',
 ]
 
 const expenseSchema = new mongoose.Schema(
