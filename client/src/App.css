@@ -800,7 +800,8 @@
   top: 0;
   z-index: 3;
   padding: 11px 9px;
-  border-bottom: 1px solid #e3e9e2;
+  border-right: 2px solid #b9c9b8;
+  border-bottom: 2px solid #b0c2b0;
   background: #fbfcfa;
   color: #869188;
   font-size: 9px;
@@ -814,6 +815,7 @@
   position: sticky;
   left: 0;
   z-index: 5 !important;
+  border-right: 2px solid #9fb49f !important;
   text-align: left;
 }
 
@@ -828,7 +830,7 @@
   position: sticky;
   left: 0;
   z-index: 2;
-  border-right: 1px solid #e8ede7;
+  border-right: 2px solid #9fb49f;
   background: #f9fbf8;
   text-align: left;
 }
@@ -852,7 +854,79 @@
 }
 
 .matrix-category-cell {
+  border-right: 2px solid #b9c9b8;
   background: #fff;
+}
+
+.matrix-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid #bdcdbd;
+  border-radius: 7px;
+  background: #fbfdfb;
+}
+
+.matrix-editor input,
+.matrix-editor select,
+.matrix-editor textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #d9e1d8;
+  border-radius: 5px;
+  background: #fff;
+  color: #34483a;
+  font: inherit;
+  font-size: 10px;
+}
+
+.matrix-editor input:focus,
+.matrix-editor select:focus,
+.matrix-editor textarea:focus {
+  border-color: #86a88b;
+  outline: 2px solid rgba(134, 168, 139, 0.18);
+}
+
+.matrix-editor textarea {
+  resize: vertical;
+}
+
+.matrix-editor-error {
+  margin: 0;
+  color: #a54f45;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.matrix-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.matrix-editor-actions button {
+  padding: 4px 6px;
+  border: 1px solid #d5dfd4;
+  border-radius: 5px;
+  background: #fff;
+  color: #536b57;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.matrix-editor-actions button[type="submit"] {
+  border-color: #527b58;
+  background: #527b58;
+  color: #fff;
+}
+
+.matrix-editor-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .matrix-cell-expenses {
@@ -933,12 +1007,40 @@
   text-align: center;
 }
 
+.matrix-add-expense {
+  display: block;
+  width: 100%;
+  min-height: 25px;
+  padding: 3px 2px;
+  border: 1px dashed transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #78917b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  text-align: center;
+}
+
+.matrix-add-expense:hover,
+.matrix-add-expense:focus-visible {
+  border-color: #cbd9ca;
+  background: #f4f8f3;
+  color: #365640;
+}
+
+.matrix-add-expense:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .monthly-expense-table tfoot th,
 .monthly-expense-table tfoot td {
   position: sticky;
   bottom: 0;
   z-index: 3;
   padding: 10px 8px;
+  border-right: 2px solid #b9c9b8;
   border-top: 1px solid #dfe7de;
   background: #f3f7f2;
   color: #405548;
@@ -950,6 +1052,7 @@
   position: sticky;
   left: 0;
   z-index: 5;
+  border-right: 2px solid #9fb49f;
   text-align: left;
 }
 

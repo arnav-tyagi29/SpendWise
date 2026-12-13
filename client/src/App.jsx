@@ -21,7 +21,6 @@ function App() {
   const [authError, setAuthError] = useState('')
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [expenses, setExpenses] = useState([])
-  const [editingExpense, setEditingExpense] = useState(null)
   const [loadStatus, setLoadStatus] = useState('loading')
   const [loadError, setLoadError] = useState('')
   const [formError, setFormError] = useState('')
@@ -37,7 +36,6 @@ function App() {
 
     setUser(null)
     setExpenses([])
-    setEditingExpense(null)
     setAuthError(error.message)
     setAuthStatus('guest')
   }, [])
@@ -100,7 +98,6 @@ function App() {
       setUser(null)
       setAuthStatus('guest')
       setExpenses([])
-      setEditingExpense(null)
     } catch (error) {
       setActionError(error.message)
     } finally {
@@ -144,19 +141,18 @@ function App() {
   }, [selectedMonth])
   const monthlyTotal = monthlyExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0)
 
-  async function saveExpense(values) {
-    setFormError('')
+  async function saveExpense(values, expenseId = null, isInline = false) {
+    if (!isInline) setFormError('')
     setActionError('')
     setIsSaving(true)
 
     try {
-      if (editingExpense) {
-        const updatedExpense = await updateExpense(editingExpense._id, values)
+      if (expenseId) {
+        const updatedExpense = await updateExpense(expenseId, values)
         setSelectedMonth(String(updatedExpense.date).slice(0, 7))
         setExpenses((current) => current.map((expense) =>
           expense._id === updatedExpense._id ? updatedExpense : expense,
         ))
-        setEditingExpense(null)
       } else {
         const createdExpense = await createExpense(values)
         setSelectedMonth(String(createdExpense.date).slice(0, 7))
@@ -164,7 +160,7 @@ function App() {
       }
     } catch (error) {
       handleExpiredSession(error)
-      setFormError(error.message)
+      if (!isInline) setFormError(error.message)
       throw error
     } finally {
       setIsSaving(false)
@@ -181,7 +177,6 @@ function App() {
     try {
       await removeExpense(expenseId)
       setExpenses((current) => current.filter((expense) => expense._id !== expenseId))
-      if (editingExpense?._id === expenseId) setEditingExpense(null)
     } catch (error) {
       handleExpiredSession(error)
       setActionError(error.message)
@@ -246,7 +241,7 @@ function App() {
             <div className="panel-heading expense-panel-heading">
               <div>
                 <p className="section-kicker">MONTH AT A GLANCE</p>
-                <h2 id="expenses-heading">Expenses by day</h2>
+                <h2 id="expenses-heading">Expenses by date and category</h2>
               </div>
               <div className="expense-month-tools">
                 <label className="month-picker" htmlFor="expense-month">
@@ -281,13 +276,11 @@ function App() {
               status={loadStatus}
               error={loadError}
               onRetry={reloadExpenses}
-              onEdit={(expense) => {
-                setFormError('')
-                setEditingExpense(expense)
-              }}
+              onSave={saveExpense}
               onDelete={deleteExpense}
               deletingId={deletingId}
               hasFilters={hasFilters}
+              filters={filters}
             />
           </section>
 
@@ -295,18 +288,14 @@ function App() {
             <div className="panel-heading form-panel-heading">
               <div>
                 <p className="section-kicker">QUICK ENTRY</p>
-                <h2 id="form-heading">{editingExpense ? 'Edit expense' : 'Add an expense'}</h2>
+                <h2 id="form-heading">Add an expense</h2>
               </div>
               <span className="form-mark" aria-hidden="true">＋</span>
             </div>
             <ExpenseForm
-              key={editingExpense?._id ?? 'new-expense'}
-              editingExpense={editingExpense}
+              key="new-expense"
+              editingExpense={null}
               onSave={saveExpense}
-              onCancel={() => {
-                setFormError('')
-                setEditingExpense(null)
-              }}
               isSaving={isSaving}
               error={formError}
             />
