@@ -276,6 +276,7 @@ function App() {
             {invalidDateRange && <p className="filter-error" role="alert">The start date must be before the end date.</p>}
             <MonthlyExpenseTable
               expenses={monthlyExpenses}
+              selectedMonth={selectedMonth}
               monthLabel={selectedMonthLabel}
               status={loadStatus}
               error={loadError}
@@ -287,7 +288,6 @@ function App() {
               onDelete={deleteExpense}
               deletingId={deletingId}
               hasFilters={hasFilters}
-              onClearFilters={() => setFilters({ search: '', category: '', startDate: '', endDate: '' })}
             />
           </section>
 
